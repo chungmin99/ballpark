@@ -195,7 +195,7 @@ class Robot:
 
             # Extract rotation matrix and convert to quaternion (wxyz format)
             rot_matrix = T[:3, :3]
-            quat_xyzw = Rotation.from_matrix(rot_matrix).as_quat()  # scipy uses xyzw
+            quat_xyzw = Rotation.from_matrix(rot_matrix.copy()).as_quat()  # scipy uses xyzw
             quat_wxyz = np.array(
                 [quat_xyzw[3], quat_xyzw[0], quat_xyzw[1], quat_xyzw[2]]
             )
