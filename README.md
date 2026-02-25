@@ -19,6 +19,24 @@ We also include a set of interactive visualization tools, supported via [viser](
 
 
 ## Installation
+### Pixi
+
+Ballpark supports installation with [pixi](https://pixi.prefix.dev/latest/installation/).
+
+To install foam with pixi, run the following command:
+
+```
+pixi install -a
+```
+
+To execute an example please run
+```
+pixi run spherize_robot
+```
+
+
+
+### Pypi
 
 ```bash
 pip install -e .
@@ -72,7 +90,7 @@ for link_name, spheres in result.link_spheres.items():
 
 ### Manual Sphere Adjustments
 
-We include an interactive script for adjusting the pose + radii of the auto-generated spheres. 
+We include an interactive script for adjusting the pose + radii of the auto-generated spheres.
 
 https://github.com/user-attachments/assets/895bbf5f-e4db-47c2-8946-cb5f2dbbb9b9
 
