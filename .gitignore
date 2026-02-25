@@ -78,3 +78,6 @@ CLAUDE.md
 
 # Generated outputs
 *.json
+# pixi environments
+.pixi/*
+!.pixi/config.toml

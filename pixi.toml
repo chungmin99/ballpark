@@ -1,0 +1,47 @@
+[workspace]
+authors = ["nmarticorena <nicolas.marticorena.vidal@gmail.com>"]
+channels = ["conda-forge"]
+name = "ballpark"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[environments]
+examples = ["examples"]
+dev = ["dev"]
+
+
+[tasks]
+
+[feature.examples.tasks]
+spherize_robot = {cmd = "python3 scripts/spherize_robot.py", description = "Spherize a robot description. -h for help"}
+
+[dependencies]
+numpy = ">=2.0,<2.4"
+python = ">=3.14.3,<3.15"
+trimesh = ">=4.11.2,<5"
+scikit-learn = ">=1.8.0,<2"
+scipy = ">=1.17.1,<2"
+jax = ">=0.7.2,<0.8"
+jaxlib = ">=0.7.2,<0.8"
+jaxlie = ">=1.5.0,<2"
+optax = ">=0.2.7,<0.3"
+loguru = ">=0.7.3,<0.8"
+yourdfpy = ">=0.0.57,<0.0.58"
+pycollada = ">=0.9.3,<0.10"
+
+
+[feature.dev.dependencies]
+pyright = ">=1.1.408,<2"
+ruff = ">=0.15.2,<0.16"
+pytest = ">=9.0.2,<10"
+
+[feature.examples.dependencies]
+robot_descriptions = ">=1.22.0,<2"
+tyro = ">=1.0.8,<2"
+viser = ">=0.2.23,<0.3"
+
+
+[pypi-dependencies]
+jax_dataclasses = ">=1.6.3,<2"
+ballpark = {path = "."}
+jaxls = {git = "https://github.com/brentyi/jaxls.git"}
