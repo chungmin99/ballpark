@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import Enum
 
 import jax_dataclasses as jdc
@@ -116,6 +117,34 @@ class RefineParams:
 
     lambda_similarity: float = 1.0
     """Weight for similar link correspondence."""
+
+
+@dataclass
+class SRDFParams:
+    """Parameters for SRDF self-collision matrix generation.
+
+    Mirrors MoveIt's Setup Assistant collision-matrix logic, but uses the
+    robot's sphere approximation as the collision proxy. A link pair is
+    "in collision" for a configuration when any sphere of the first link
+    overlaps any sphere of the second (signed distance below ``contact_margin``).
+
+    These are plain-Python control-flow parameters (sample counts, seeds), so
+    this is a regular dataclass rather than a jax pytree.
+    """
+
+    n_samples: int = 10000
+    """Random configurations sampled to classify Always/Never in collision."""
+
+    contact_margin: float = 0.0
+    """Spheres closer than this signed distance count as colliding. Positive
+    values are conservative (disable fewer pairs); negative values allow slight
+    overlap before flagging a collision."""
+
+    batch_size: int = 500
+    """Configurations processed per JAX batch (caps peak memory)."""
+
+    seed: int = 0
+    """Seed for random configuration sampling (reproducible output)."""
 
 
 @jdc.pytree_dataclass
