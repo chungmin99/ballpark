@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Callable, Literal, Optional
+from typing import Callable, Literal
 
 import numpy as np
 import tyro
@@ -597,7 +597,7 @@ class _EditableSphereVisuals:
 def main(
     robot_name: Literal["ur5", "panda", "yumi", "g1", "iiwa14", "gen2"] = "panda",
     json_path: Path = Path("spheres.json"),
-    urdf_path: Optional[Path] = None,
+    urdf_path: Path | None = None,
     port: int = 8080,
 ) -> None:
     """Edit robot spheres interactively.
@@ -618,7 +618,6 @@ def main(
     # Load robot
     if urdf_path is not None:
         print(f"Loading URDF from path: {urdf_path}...")
-        urdf_path = Path(urdf_path)
         if not urdf_path.exists() or not urdf_path.is_file():
             raise SystemExit(f"URDF file not found: {urdf_path}")
         urdf = yourdfpy.URDF.load(str(urdf_path), load_collision_meshes=True)

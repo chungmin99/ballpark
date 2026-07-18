@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import Callable, Literal, Optional
+from typing import Callable, Literal
 
 import numpy as np
 import tyro
@@ -37,12 +37,11 @@ from ballpark import (
 
 def main(
     robot_name: Literal["ur5", "panda", "yumi", "g1", "iiwa14", "gen2"] = "panda",
-    urdf_path: Optional[Path] = None,
+    urdf_path: Path | None = None,
 ) -> None:
     """Visualize sphere decomposition on a robot with interactive controls."""
     if urdf_path is not None:
         print(f"Loading URDF from path: {urdf_path}...")
-        urdf_path = Path(urdf_path)
         if not urdf_path.exists() or not urdf_path.is_file():
             raise SystemExit(f"URDF file not found: {urdf_path}")
 
