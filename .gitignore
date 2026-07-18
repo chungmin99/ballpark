@@ -78,3 +78,9 @@ CLAUDE.md
 
 # Generated outputs
 *.json
+*.urdf
+meshes
+g1_description/
+ridgeback/*
+panda/*
+panda_allegro_description/*

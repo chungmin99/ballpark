@@ -12,10 +12,11 @@ from scipy.spatial.transform import Rotation
 
 from loguru import logger
 
-from ._config import BallparkConfig, SpherePreset, SpherizeParams
+from ._config import BallparkConfig, SpherePreset, SpherizeParams, SRDFParams
 from ._spherize import Sphere, spherize
 from ._similarity import SimilarityResult, detect_similar_links
 from ._refine import refine_robot_spheres
+from ._srdf import SRDFResult, generate_collision_srdf
 from .utils._hash_geometry import get_link_collision_fingerprint
 
 
@@ -119,6 +120,16 @@ class Robot:
     def non_contiguous_pairs(self) -> list[tuple[str, str]]:
         """Link pairs that are not adjacent in the kinematic chain."""
         return self._non_contiguous_pairs
+
+    @property
+    def name(self) -> str:
+        """Robot name from the URDF."""
+        return self._urdf.robot.name
+
+    @property
+    def adjacent_pairs(self) -> set[tuple[str, str]]:
+        """Link pairs directly connected by a joint (sorted tuples)."""
+        return self._get_adjacent_links()
 
     def get_mesh_distances(
         self, joint_cfg: np.ndarray | None = None
@@ -565,6 +576,44 @@ class Robot:
                     min_dist = min(min_dist, signed_dist)
 
         return min_dist
+
+    def generate_srdf(
+        self,
+        spheres_result: RobotSpheresResult,
+        params: SRDFParams | None = None,
+        default_cfg: np.ndarray | None = None,
+    ) -> SRDFResult:
+        """
+        Generate a self-collision SRDF from the robot's sphere approximation.
+
+        Reimplements the collision-matrix logic of MoveIt's Setup Assistant
+        without any MoveIt/ROS dependency, using the generated spheres as the
+        collision proxy. Samples random configurations, checks which link pairs'
+        spheres overlap, and emits ``<disable_collisions>`` entries tagged
+        Adjacent / Default / Always / Never. Pairs that only sometimes collide
+        are left enabled -- that is the mask a planner needs.
+
+        Args:
+            spheres_result: Result from ``robot.spherize()`` or ``robot.refine()``.
+            params: Sampling parameters. If None, uses :class:`SRDFParams` defaults.
+            default_cfg: Configuration used for the "Default" reason. If None,
+                uses zeros clamped into the joint limits (the home pose).
+
+        Returns:
+            An :class:`SRDFResult`; call ``.save(path)`` to write the SRDF, or use
+            ``.excluded_pairs`` to feed the mask back into ``refine``.
+        """
+        return generate_collision_srdf(
+            robot_name=self.name,
+            link_spheres=spheres_result.link_spheres,
+            all_link_names=self._all_link_names,
+            collision_links=self._links,
+            adjacent_pairs=self.adjacent_pairs,
+            joint_limits=self.joint_limits,
+            compute_transforms=self.compute_transforms,
+            params=params,
+            default_cfg=default_cfg,
+        )
 
 
 def _allocate_spheres_for_robot(

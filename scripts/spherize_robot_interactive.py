@@ -37,17 +37,27 @@ from ballpark import (
 
 def main(
     robot_name: Literal["ur5", "panda", "yumi", "g1", "iiwa14", "gen2"] = "panda",
+    urdf_path: Path | None = None,
 ) -> None:
     """Visualize sphere decomposition on a robot with interactive controls."""
-    print(f"Loading robot: {robot_name}...")
+    if urdf_path is not None:
+        print(f"Loading URDF from path: {urdf_path}...")
+        if not urdf_path.exists() or not urdf_path.is_file():
+            raise SystemExit(f"URDF file not found: {urdf_path}")
 
-    # Load URDF with collision meshes for sphere computation
-    urdf = load_robot_description(f"{robot_name}_description")
-    urdf_coll = yourdfpy.URDF(
-        robot=urdf.robot,
-        filename_handler=urdf._filename_handler,
-        load_collision_meshes=True,
-    )
+        # Load URDF directly from the provided file path
+        urdf = yourdfpy.URDF.load(str(urdf_path), load_collision_meshes=True)
+        urdf_coll = urdf
+    else:
+        print(f"Loading robot: {robot_name}...")
+
+        # Load URDF with collision meshes for sphere computation
+        urdf = load_robot_description(f"{robot_name}_description")
+        urdf_coll = yourdfpy.URDF(
+            robot=urdf.robot,
+            filename_handler=urdf._filename_handler,
+            load_collision_meshes=True,
+        )
 
     # Create Robot instance - analyzes collision geometry and detects similar links
     robot = Robot(urdf_coll)

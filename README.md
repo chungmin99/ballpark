@@ -70,6 +70,36 @@ for link_name, spheres in result.link_spheres.items():
     print(f"{link_name}: {len(spheres)} spheres")
 ```
 
+### Self-Collision SRDF Generation
+
+Ballpark can generate a MoveIt-style self-collision matrix (SRDF) directly from
+the sphere approximation, so you get a planning-ready self-collision mask without
+setting up MoveIt. It samples random configurations, checks which link pairs'
+spheres overlap, and tags disabled pairs as `Adjacent`, `Default`, `Always`, or
+`Never` (pairs that only *sometimes* collide stay enabled — that's the mask a
+planner needs).
+
+```python
+from ballpark import Robot, SRDFParams
+
+robot = Robot(urdf_coll)
+result = robot.spherize(target_spheres=60)
+result = robot.refine(result)
+
+srdf = robot.generate_srdf(result, params=SRDFParams(n_samples=10000))
+srdf.save("robot.srdf")
+
+# Feed the same mask back into refinement as excluded pairs:
+result = robot.refine(result, excluded_pairs=srdf.excluded_pairs)
+```
+
+Or do the whole thing — spherized URDF plus SRDF — in one command:
+
+```bash
+python scripts/generate_srdf.py --input-urdf panda/panda.urdf --refine
+# writes panda_spherized.urdf and panda.srdf
+```
+
 ### Manual Sphere Adjustments
 
 We include an interactive script for adjusting the pose + radii of the auto-generated spheres. 

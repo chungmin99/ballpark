@@ -37,6 +37,7 @@ examples = [
     "robot_descriptions",
     "tyro",
     "viser",
+    "xmltodict",
 ]
 dev = [
     "pyright>=1.1.308",
